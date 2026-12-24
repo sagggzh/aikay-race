@@ -1,19 +1,16 @@
-# АЙҚАЙ RACE
+# АЙҚАЙ RACE v1.1
+This version continuously accumulates shout points for the full 30-second round.
+Cars keep moving visually while scores continue increasing; reaching the end of the lane does not stop scoring.
 
-## Іске қосу
-1. Компьютерге Node.js 18+ орнатыңыз.
-2. Осы папкада терминал ашып `npm install` орындаңыз.
-3. `npm start` орындаңыз.
-4. Компьютер мен қатысушылардың телефондары бір Wi-Fi желісінде болуы керек.
-5. Компьютердің жергілікті IP-мекенжайын табыңыз (`ipconfig` Windows-та).
-6. Телефондардан `http://КОМПЬЮТЕР_IP:3000` адресін ашатын QR-кодты сканерлеу керек.
+## Deploy update
+Upload/replace the files in the GitHub repository root:
+- package.json
+- server.js
+- index.html
+- join.html
+- style.css
+- host.js
+- join.js
+Then commit. Render will redeploy automatically.
 
-## Интернет арқылы әр жерден қосылу
-Қосымшаны HTTPS қолдайтын Node.js хостингке жариялау қажет. Микрофон браузерде localhost немесе HTTPS кезінде ғана жұмыс істейді. Хостингте осы жобаның папкасын жариялап, Start command ретінде `npm start` қойыңыз.
-
-## Ескерту
-- Бір бөлмеге 30 қатысушыға дейін.
-- Ойын 30 секунд жүреді.
-- Микрофон дыбысы тек деңгей ретінде өңделеді; аудио жазылмайды және серверге жіберілмейді.
-- Қатысушыларға микрофон рұқсатын беру қажет.
-- Қазіргі прототипте ойын деректері сервер жадында сақталады; сервер қайта іске қосылса, бөлме өшеді.
+Microphone access requires HTTPS (Render URL is HTTPS). Each player must grant microphone permission.

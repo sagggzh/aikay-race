@@ -1,8 +1,8 @@
 {
   "name": "aikay-race",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "description": "QR multiplayer shout-powered car race",
+  "description": "Multiplayer shout-powered car race",
   "main": "server.js",
   "scripts": { "start": "node server.js" },
   "dependencies": {

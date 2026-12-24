@@ -2,7 +2,6 @@ const express = require("express");
 const http = require("http");
 const { Server } = require("socket.io");
 const QRCode = require("qrcode");
-const os = require("os");
 
 const app = express();
 const server = http.createServer(app);
@@ -23,9 +22,12 @@ function roomFor(code) {
 }
 function publicState(room) {
   return {
-    code: room.code, started: room.started, endsAt: room.endsAt,
+    code: room.code,
+    started: room.started,
+    endsAt: room.endsAt,
     players: room.players.map(p => ({
-      id: p.id, name: p.name, progress: p.progress, finished: p.finished
+      id: p.id, name: p.name, score: Math.floor(p.score),
+      carPosition: Math.min(88, p.score / 7)
     }))
   };
 }
@@ -59,7 +61,7 @@ io.on("connection", socket => {
       socket.emit("join:error", "Ойын табылмады, басталып кеткен немесе орын жоқ.");
       return;
     }
-    const player = { id: socket.id, name, progress: 0, finished: false, lastUpdate: 0 };
+    const player = { id: socket.id, name, score: 0, lastUpdate: 0 };
     room.players.push(player);
     socket.join(code);
     socket.emit("joined", { id: socket.id, name });
@@ -70,29 +72,36 @@ io.on("connection", socket => {
     const room = rooms.get(String(code || "").toUpperCase());
     if (!room || !room.started) return;
     const player = room.players.find(p => p.id === socket.id);
-    if (!player || player.finished) return;
+    if (!player) return;
+
     const now = Date.now();
-    if (now - player.lastUpdate < 100) return;
+    if (now - player.lastUpdate < 90) return;
+    const elapsed = Math.min(0.15, (now - (player.lastUpdate || now - 100)) / 1000);
     player.lastUpdate = now;
+
+    // Ignore quiet background noise. Louder sound earns more points.
     const safeLevel = Math.max(0, Math.min(1, Number(level) || 0));
-    // Ignore background noise; scale louder shouts into faster movement.
-    const strength = Math.max(0, (safeLevel - 0.08) / 0.92);
-    player.progress = Math.min(100, player.progress + strength * 2.2);
-    if (player.progress >= 100) player.finished = true;
+    const strength = Math.max(0, safeLevel - 0.06);
+    player.score += strength * 85 * elapsed;
+
+    // Send live scores to the host and players throughout the full 30 seconds.
     broadcast(room);
   });
 
   socket.on("host:start", code => {
     const room = rooms.get(String(code || "").toUpperCase());
     if (!room || room.host !== socket.id || room.started || room.players.length === 0) return;
+    room.players.forEach(p => { p.score = 0; p.lastUpdate = 0; });
     room.started = true;
     room.endsAt = Date.now() + 30000;
     broadcast(room);
     room.timer = setTimeout(() => {
       room.started = false;
       room.endsAt = null;
-      const ranking = [...room.players].sort((a,b) => b.progress - a.progress);
-      io.to(room.code).emit("result", ranking.map(p => ({ name: p.name, progress: Math.round(p.progress) })));
+      const ranking = [...room.players].sort((a,b) => b.score - a.score);
+      io.to(room.code).emit("result", ranking.map(p => ({
+        name: p.name, score: Math.floor(p.score)
+      })));
       broadcast(room);
     }, 30000);
   });
@@ -101,7 +110,8 @@ io.on("connection", socket => {
     const room = rooms.get(String(code || "").toUpperCase());
     if (!room || room.host !== socket.id) return;
     clearTimeout(room.timer);
-    room.started = false; room.endsAt = null;
+    room.started = false;
+    room.endsAt = null;
     room.players = [];
     broadcast(room);
   });
