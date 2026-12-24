@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="kk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>АЙҚАЙ RACE</title><link rel="stylesheet" href="/style.css"></head>
+<body><main class="wrap">
+  <header><div class="logo">🏁 АЙҚАЙ RACE</div><div class="sub">30 секундтық айқай жарысы</div></header>
+  <section class="panel">
+    <div class="topline"><span>ҚОСЫЛУ КОДЫ</span><strong id="code">— — — — —</strong></div>
+    <div class="joinarea"><img id="qr" alt="Ойынға қосылу QR-коды"><div><h2>Ойынға қосыл!</h2><p>Телефон камерасымен QR-кодты сканерле немесе сілтемені аш.</p><a id="joinLink" href="#">Қосылу сілтемесі</a></div></div>
+    <div class="count"><b id="count">0</b><span>қатысушы</span></div>
+    <div id="track" class="track"></div>
+    <div class="controls"><div class="timer" id="timer">00:30</div><button id="start">ЖАРЫСТЫ БАСТАУ</button><button class="secondary" id="reset">ҚАЙТА БАСТАУ</button></div>
+    <div id="results" class="results"></div>
+  </section>
+  <footer>Әркім өз телефонының микрофонына айқайлайды. Дыбыс деңгейі машина жылдамдығын анықтайды.</footer>
+</main><script src="/socket.io/socket.io.js"></script><script src="/host.js"></script></body></html>
